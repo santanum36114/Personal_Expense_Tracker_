@@ -1,0 +1,338 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_EXPENSES 100
+
+// Structure to store one expense
+struct Expense
+{
+    char name[50];
+    int category;
+    float amount;
+};
+
+// Array to store all expenses
+struct Expense expenses[MAX_EXPENSES];
+
+int expenseCount = 0;
+float budget = 0;
+
+// Function declarations
+void addExpense();
+void viewExpenses();
+void showSummary();
+void checkBudget();
+const char* getCategoryName(int category);
+void clearInput();
+
+
+// Function to clear invalid input
+void clearInput()
+{
+    int ch;
+
+    while((ch = getchar()) != '\n' && ch != EOF)
+    {
+    }
+}
+
+
+int main()
+{
+    int choice;
+
+    printf("====================================\n");
+    printf("      PERSONAL EXPENSE TRACKER\n");
+    printf("====================================\n");
+
+    // Taking monthly budget
+    printf("Enter your monthly budget: Rs. ");
+
+    while(scanf("%f", &budget) != 1 || budget <= 0)
+    {
+        printf("Invalid budget! Enter a positive amount: Rs. ");
+        clearInput();
+    }
+
+    // Main menu
+    do
+    {
+        printf("\n========== MAIN MENU ==========\n");
+        printf("1. Add Expense\n");
+        printf("2. View All Expenses\n");
+        printf("3. View Expense Summary\n");
+        printf("4. Check Budget\n");
+        printf("5. Exit\n");
+
+        printf("\nEnter your choice: ");
+
+        if(scanf("%d", &choice) != 1)
+        {
+            printf("\nInvalid input! Please enter a number.\n");
+            clearInput();
+            choice = 0;
+            continue;
+        }
+
+        switch(choice)
+        {
+            case 1:
+                addExpense();
+                break;
+
+            case 2:
+                viewExpenses();
+                break;
+
+            case 3:
+                showSummary();
+                break;
+
+            case 4:
+                checkBudget();
+                break;
+
+            case 5:
+                printf("\nThank you for using Expense Tracker!\n");
+                break;
+
+            default:
+                printf("\nInvalid choice! Please select 1 to 5.\n");
+        }
+
+    } while(choice != 5);
+
+    return 0;
+}
+
+
+// FUNCTION 1: Add a new expense
+void addExpense()
+{
+    int i;
+    float total = 0;
+
+    if(expenseCount >= MAX_EXPENSES)
+    {
+        printf("\nExpense limit reached!\n");
+        return;
+    }
+
+    printf("\n========== ADD EXPENSE ==========\n");
+
+    printf("Enter expense name: ");
+    scanf(" %49[^\n]", expenses[expenseCount].name);
+
+    printf("\nSelect Category:\n");
+    printf("1. Food\n");
+    printf("2. Travel\n");
+    printf("3. Books\n");
+    printf("4. Entertainment\n");
+    printf("5. Other\n");
+
+    printf("Enter category number: ");
+
+    if(scanf("%d", &expenses[expenseCount].category) != 1)
+    {
+        printf("\nInvalid input! Enter a category number.\n");
+        clearInput();
+        return;
+    }
+
+    // Check whether category is valid
+    if(expenses[expenseCount].category < 1 ||
+       expenses[expenseCount].category > 5)
+    {
+        printf("\nInvalid category! Select 1 to 5.\n");
+        return;
+    }
+
+    printf("Enter amount: Rs. ");
+
+    if(scanf("%f", &expenses[expenseCount].amount) != 1)
+    {
+        printf("\nInvalid input! Enter a valid amount.\n");
+        clearInput();
+        return;
+    }
+
+    // Check whether amount is valid
+    if(expenses[expenseCount].amount <= 0)
+    {
+        printf("\nInvalid amount! Amount must be greater than 0.\n");
+        return;
+    }
+
+    expenseCount++;
+
+    printf("\nExpense added successfully!\n");
+
+    // Calculate total spending
+    for(i = 0; i < expenseCount; i++)
+    {
+        total = total + expenses[i].amount;
+    }
+
+    // Check budget immediately after adding expense
+    if(total > budget)
+    {
+        printf("\nWARNING: You have exceeded your monthly budget!\n");
+        printf("Total Spending: Rs. %.2f\n", total);
+        printf("Monthly Budget: Rs. %.2f\n", budget);
+        printf("Budget Exceeded By: Rs. %.2f\n", total - budget);
+    }
+    else
+    {
+        printf("Remaining Budget: Rs. %.2f\n", budget - total);
+    }
+}
+
+
+// FUNCTION 2: Display all expenses
+void viewExpenses()
+{
+    int i;
+
+    if(expenseCount == 0)
+    {
+        printf("\nNo expenses recorded yet!\n");
+        return;
+    }
+
+    printf("\n========== ALL EXPENSES ==========\n");
+
+    printf("%-5s %-20s %-18s %-10s\n",
+           "No.", "Name", "Category", "Amount");
+
+    printf("-------------------------------------------------------\n");
+
+    for(i = 0; i < expenseCount; i++)
+    {
+        printf("%-5d %-20s %-18s Rs. %.2f\n",
+               i + 1,
+               expenses[i].name,
+               getCategoryName(expenses[i].category),
+               expenses[i].amount);
+    }
+}
+
+
+// FUNCTION 3: Display expense summary
+void showSummary()
+{
+    int i;
+    int highestCategory = 0;
+
+    float total = 0;
+    float categoryTotal[5] = {0, 0, 0, 0, 0};
+
+    if(expenseCount == 0)
+    {
+        printf("\nNo expenses recorded yet!\n");
+        return;
+    }
+
+    // Calculate total and category-wise spending
+    for(i = 0; i < expenseCount; i++)
+    {
+        total = total + expenses[i].amount;
+
+        categoryTotal[expenses[i].category - 1] =
+            categoryTotal[expenses[i].category - 1]
+            + expenses[i].amount;
+    }
+
+    // Find category with highest spending
+    for(i = 1; i < 5; i++)
+    {
+        if(categoryTotal[i] > categoryTotal[highestCategory])
+        {
+            highestCategory = i;
+        }
+    }
+
+    printf("\n========== EXPENSE SUMMARY ==========\n");
+
+    printf("Food          : Rs. %.2f\n", categoryTotal[0]);
+    printf("Travel        : Rs. %.2f\n", categoryTotal[1]);
+    printf("Books         : Rs. %.2f\n", categoryTotal[2]);
+    printf("Entertainment : Rs. %.2f\n", categoryTotal[3]);
+    printf("Other         : Rs. %.2f\n", categoryTotal[4]);
+
+    printf("-------------------------------------\n");
+
+    printf("Monthly Budget : Rs. %.2f\n", budget);
+    printf("Total Spending : Rs. %.2f\n", total);
+
+    printf("Highest Spending Category : %s\n",
+           getCategoryName(highestCategory + 1));
+
+    if(total > budget)
+    {
+        printf("\nWARNING: You have exceeded your monthly budget!\n");
+        printf("Budget Exceeded By: Rs. %.2f\n", total - budget);
+    }
+    else
+    {
+        printf("Remaining Budget : Rs. %.2f\n", budget - total);
+        printf("\nYou are within your monthly budget.\n");
+    }
+}
+
+
+// FUNCTION 4: Check budget
+void checkBudget()
+{
+    int i;
+    float total = 0;
+    float remaining;
+
+    for(i = 0; i < expenseCount; i++)
+    {
+        total = total + expenses[i].amount;
+    }
+
+    remaining = budget - total;
+
+    printf("\n========== BUDGET STATUS ==========\n");
+
+    printf("Monthly Budget : Rs. %.2f\n", budget);
+    printf("Total Spent    : Rs. %.2f\n", total);
+
+    if(total > budget)
+    {
+        printf("Budget Exceeded By : Rs. %.2f\n", total - budget);
+        printf("WARNING: You have exceeded your budget!\n");
+    }
+    else
+    {
+        printf("Remaining Budget : Rs. %.2f\n", remaining);
+        printf("You are within your budget.\n");
+    }
+}
+
+
+// FUNCTION 5: Convert category number into category name
+const char* getCategoryName(int category)
+{
+    switch(category)
+    {
+        case 1:
+            return "Food";
+
+        case 2:
+            return "Travel";
+
+        case 3:
+            return "Books";
+
+        case 4:
+            return "Entertainment";
+
+        case 5:
+            return "Other";
+
+        default:
+            return "Unknown";
+    }
+}
